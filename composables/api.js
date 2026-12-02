@@ -457,6 +457,7 @@ export function useApiForm(model, options = {}) {
  *  list: (query = {}, params = {}) => Promise<{data: {items: any[], total: number, limit: number, offset: number, total_pages: number}}>,
  *  get: (id, options = {}, params = {}) => Promise<{data: any}>,
  *  siblings: (id, query = {}, params = {}) => Promise<{data: {previous: number|null, next: number|null, position: number|null, total: number|null}}>,
+ *  translations: (id, params = {}) => Promise<{data: Record<string, Record<string, string>>}>,
  *  create: (payload, options = {}, params = {}) => Promise<{data: any}>,
  *  update: (id, payload, options = {}, params = {}) => Promise<{data: any}>,
  *  delete: (id, params = {}) => Promise<void>,
@@ -516,6 +517,16 @@ export function useApiModel(modelName, defaultParams = {}) {
          */
         siblings: (id, query = {}, params = {}) =>
             actionRequest(modelName, 'get', `/${id}/siblings`, undefined, query, { ...defaultParams, ...params }),
+
+        /**
+         * Every locale of the translatable fields of an item, `{field: {locale: text}}`: what a screen editing its
+         * translations reads, a regular read giving each of them in the locale of the request only
+         * @param {string|number} id
+         * @param {{ prefix?: string, headers?: object }} params
+         * @returns {Promise<{data: Record<string, Record<string, string>>}>}
+         */
+        translations: (id, params = {}) =>
+            actionRequest(modelName, 'get', `/${id}/translations`, undefined, {}, { ...defaultParams, ...params }),
 
         /**
          * Create item

@@ -249,6 +249,7 @@ export declare function useApiForm(model: string | object, options?: {
  *  list: (query = {}, params = {}) => Promise<{data: {items: any[], total: number, limit: number, offset: number, total_pages: number}}>,
  *  get: (id, options = {}, params = {}) => Promise<{data: any}>,
  *  siblings: (id, query = {}, params = {}) => Promise<{data: {previous: number|null, next: number|null, position: number|null, total: number|null}}>,
+ *  translations: (id, params = {}) => Promise<{data: Record<string, Record<string, string>>}>,
  *  create: (payload, options = {}, params = {}) => Promise<{data: any}>,
  *  update: (id, payload, options = {}, params = {}) => Promise<{data: any}>,
  *  delete: (id, params = {}) => Promise<void>,

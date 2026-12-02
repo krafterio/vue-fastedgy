@@ -178,6 +178,42 @@ describe('useApiModelForm', () => {
         expect(api.get).toHaveBeenCalledWith(4, { fields: ['id', 'name', 'author.name'] });
     });
 
+    it('edits a translatable field as its translations, read beside the record', async () => {
+        useMetadataStore().setMetadatas({
+            article: { fields: { ...METADATA.fields, title: { type: 'char', translatable: true } } },
+        });
+        const api = {
+            modelName: 'article',
+            get: vi.fn().mockResolvedValue({ data: { id: 4, name: 'Brouillon', title: 'Chaise' } }),
+            translations: vi.fn().mockResolvedValue({ data: { title: { fr: 'Chaise', en: 'Chair' } } }),
+            update: vi.fn().mockResolvedValue({ data: { id: 4 } }),
+        };
+        const form = useApiModelForm(api, { fields: ['name', 'title'] });
+
+        await form.load(4);
+        form.values.title.de = 'Stuhl';
+        await form.save();
+
+        expect(api.translations).toHaveBeenCalledWith(4);
+        expect(api.update).toHaveBeenCalledWith(4, {
+            name: 'Brouillon',
+            title: { fr: 'Chaise', en: 'Chair', de: 'Stuhl' },
+        });
+    });
+
+    it('reads no translations for a form editing no translatable field', async () => {
+        const api = {
+            modelName: 'article',
+            get: vi.fn().mockResolvedValue({ data: { id: 4, name: 'Brouillon' } }),
+            translations: vi.fn(),
+        };
+        const form = useApiModelForm(api, { fields: ['name'] });
+
+        await form.load(4);
+
+        expect(api.translations).not.toHaveBeenCalled();
+    });
+
     it('sends the payload a form shapes itself, a value left out on purpose', async () => {
         const api = {
             modelName: 'article',

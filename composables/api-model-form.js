@@ -199,6 +199,24 @@ export function useApiModelForm(model, options = {}) {
     // does rather than leaving an empty form on screen.
     watch(fields, () => seed(record.value));
 
+    /**
+     * A record whose translatable fields hold their translations keyed by locale, so the form edits each locale and
+     * saves them back as they are: a read gives the text of the locale of the request only. Read only when the form
+     * edits such a field.
+     */
+    const withTranslations = async (id, data) => {
+        const names = fields.value.filter((field) => field.meta?.translatable).map((field) => field.name);
+
+        if (!data || names.length === 0 || typeof service.translations !== 'function') {
+            return data;
+        }
+
+        const response = await service.translations(id);
+        const translations = response?.data ?? response ?? {};
+
+        return { ...data, ...Object.fromEntries(names.map((name) => [name, { ...translations[name] }])) };
+    };
+
     const load = async (id) => {
         status.value = 'loading';
         error.value = null;
@@ -207,7 +225,7 @@ export function useApiModelForm(model, options = {}) {
             await loadMetadata();
             const response = options.select ? await service.get(id, { fields: options.select }) : await service.get(id);
 
-            reset(response?.data ?? response);
+            reset(await withTranslations(id, response?.data ?? response));
             status.value = 'success';
         } catch (caught) {
             error.value = caught;

@@ -80,7 +80,10 @@ describe('the list a record is opened from', () => {
     it('takes a record shown from its list without a context for one of the list as it comes', () => {
         router.route = { params: { id: '5' }, query: {} };
 
-        const record = useRecordContext({ modelName: 'support_ticket' }, { routeName: 'support-ticket', listed: () => true });
+        const record = useRecordContext(
+            { modelName: 'support_ticket' },
+            { routeName: 'support-ticket', listed: () => true }
+        );
 
         expect(siblings.calls.at(-1)).toMatchObject({ id: '5', query: { filter: undefined, orderBy: undefined } });
         expect(record.inList.value).toBe(true);

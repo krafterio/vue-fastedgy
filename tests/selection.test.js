@@ -60,4 +60,39 @@ describe('useSelection', () => {
         expect(selection.excluded).toEqual([]);
         expect(selection.isAllVisibleSelected).toBe(true);
     });
+
+    it('hands over the records chosen, or the filter of the list but the rows unchecked', () => {
+        const filter = ref(['state', '=', 'done']);
+        const { selection } = useSelection({ enabled: true, items: rows(1, 2, 3), total: ref(40), filter });
+
+        selection.add([1, 3]);
+
+        expect(selection.chosen()).toEqual({ ids: [1, 3] });
+
+        selection.all = true;
+        selection.toggle(2);
+        filter.value = ['state', '=', 'failed'];
+
+        expect(selection.chosen()).toEqual({ filter: ['state', '=', 'failed'], except: [2] });
+    });
+
+    it('chooses once started or once a record is chosen, and forgets the choice once stopped', () => {
+        const { selection } = useSelection({ enabled: true, items: rows(1, 2), total: ref(40) });
+
+        expect(selection.choosing).toBe(false);
+
+        selection.start();
+
+        expect(selection.choosing).toBe(true);
+
+        selection.stop();
+        selection.add(1);
+
+        expect(selection.choosing).toBe(true);
+
+        selection.stop();
+
+        expect(selection.choosing).toBe(false);
+        expect(selection.chosen()).toEqual({ ids: [] });
+    });
 });

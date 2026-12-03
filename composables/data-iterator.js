@@ -1506,18 +1506,18 @@ export function useDataIterator(model, options = {}) {
         enabled: config.enableSelection,
         items,
         total,
+        filter,
     });
 
     // On what the rules say, not on the array that says it: the filter is built
     // again whenever anything it reads is recomputed, and a deep watcher takes
     // each of those for a change, so the screen read its whole list again for
     // rules it was already showing. The filter the screen sets is among them.
-    // A selection made under other rules is not this list's: it is emptied.
+    // The selection stays: the records chosen one by one, or every record the
+    // rules of the moment answer but those unchecked.
     watch(
         () => JSON.stringify(filter.value ?? null),
         () => {
-            selection.clear();
-
             if (!settling) {
                 reload();
             }

@@ -910,7 +910,7 @@ describe('useDataIterator', () => {
         expect(service.import).toHaveBeenLastCalledWith(file, {});
     });
 
-    it('empties its selection when its filter changes, and keeps it from one page to another', async () => {
+    it('keeps its selection from one page to another and as its filter changes', async () => {
         const service = {
             modelName: 'aisle',
             list: vi.fn().mockResolvedValue({ data: { items: [{ id: 1 }], total: 500 } }),
@@ -923,13 +923,19 @@ describe('useDataIterator', () => {
         iterator.currentPage.value = 2;
         await settle();
 
-        expect(iterator.selection.ids).toEqual([1, 2]);
+        expect(iterator.selection.chosen()).toEqual({ ids: [1, 2] });
 
         iterator.filter.value = ['status', '=', 'opened'];
         await settle();
 
-        expect(iterator.selection.ids).toEqual([]);
-        expect(iterator.selection.all).toBe(false);
+        expect(iterator.selection.chosen()).toEqual({ ids: [1, 2] });
+
+        iterator.selection.all = true;
+        iterator.selection.toggle(3);
+        iterator.filter.value = ['status', '=', 'closed'];
+        await settle();
+
+        expect(iterator.selection.chosen()).toEqual({ filter: [['status', '=', 'closed']], except: [3] });
     });
 
     it('looks for its views under the prefix of its api model when the views name none', async () => {

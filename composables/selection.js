@@ -12,10 +12,12 @@ import { ref, reactive } from 'vue';
  * @param {boolean} [options.enabled=false] - Whether selection is enabled
  * @param {import('vue').Ref<Array>} options.items - Reference to current items
  * @param {import('vue').Ref<number>} options.total - Reference to total count
+ * @param {import('vue').Ref<any>} [options.filter] - Filter the list reads its records with, what `chosen()` sends in the all mode
  * @returns {Object} Selection state and methods
  */
-export function useSelection({ enabled = false, items, total }) {
+export function useSelection({ enabled = false, items, total, filter = ref(null) }) {
     const isSelectionEnabled = ref(enabled);
+    const choosingAsked = ref(false);
     const selectedIds = ref(new Set());
     const selectAllRecords = ref(false);
 
@@ -29,6 +31,41 @@ export function useSelection({ enabled = false, items, total }) {
      * Provides methods and reactive state for selection management
      */
     const selection = reactive({
+        /**
+         * Whether the records are being chosen: asked for with `start()`, or some chosen
+         */
+        get choosing() {
+            return choosingAsked.value || this.count > 0;
+        },
+
+        /**
+         * Start choosing: every record shows its box
+         */
+        start() {
+            choosingAsked.value = true;
+        },
+
+        /**
+         * Stop choosing: the choice cleared
+         */
+        stop() {
+            choosingAsked.value = false;
+            this.clear();
+        },
+
+        /**
+         * What an action on the selection runs on: the records chosen, or the filter of the list
+         * but the records unchecked, the batch routes taking either
+         * @returns {{ ids: Array<string|number> } | { filter: any, except: Array<string|number> }}
+         */
+        chosen() {
+            if (!selectAllRecords.value) {
+                return { ids: Array.from(selectedIds.value) };
+            }
+
+            return { filter: filter.value, except: Array.from(excludedIds.value) };
+        },
+
         /**
          * List of selected IDs (reactive array)
          */

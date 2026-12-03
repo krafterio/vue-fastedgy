@@ -270,6 +270,95 @@ export async function deleteAction(modelName, id, params = {}) {
 }
 
 /**
+ * The records of a batch: named by their ids, or every record a filter answers
+ * but those of `except`, as a selection hands them over (`selection.chosen()`).
+ *
+ * @typedef {{ ids: Array<string|number> } | { filter: any, except: Array<string|number> }} BatchRecords
+ */
+
+/**
+ * The body and the filter of a batch request.
+ *
+ * @param {BatchRecords} records
+ * @returns {{ body: object, filter: any }}
+ */
+function batchOf(records) {
+    return 'ids' in records
+        ? { body: { ids: records.ids }, filter: null }
+        : { body: { except: records.except }, filter: records.filter };
+}
+
+/**
+ * Batch update action - the same values written to every record of a batch, in one transaction
+ *
+ * @param {string} modelName - Model name: metadata 'name' or 'api_name'
+ * @param {BatchRecords} records
+ * @param {object} payload - Values written to each record
+ * @param {{ fields?: string|string[] }} options - Fields of the records answered
+ * @param {{ prefix?: string, headers?: object }} params - Optional parameters
+ * @returns {Promise<{data: any[]}>}
+ */
+export async function batchUpdateAction(modelName, records, payload, options = {}, params = {}) {
+    const fetcher = useFetcher();
+    const apiName = await resolveApiName(modelName);
+    const { body, filter } = batchOf(records);
+    const headers = buildHeaders({ ...options, filter }, params);
+    const values = cleanPayload(payload);
+    const response = await fetcher.patch(buildUrl(apiName, '/batch', params.prefix), { ...body, values }, { headers });
+
+    notifyChanged({
+        model: modelName,
+        id: null,
+        action: 'updated',
+        changed: Object.keys(values || {}),
+        origin: originId,
+    });
+
+    return response;
+}
+
+/**
+ * Batch delete action - every record of a batch deleted, in one transaction
+ *
+ * @param {string} modelName - Model name: metadata 'name' or 'api_name'
+ * @param {BatchRecords} records
+ * @param {{ prefix?: string, headers?: object }} params - Optional parameters
+ * @returns {Promise<void>}
+ */
+export async function batchDeleteAction(modelName, records, params = {}) {
+    const fetcher = useFetcher();
+    const apiName = await resolveApiName(modelName);
+    const { body, filter } = batchOf(records);
+    const headers = buildHeaders({ filter }, params);
+    const response = await fetcher.delete(buildUrl(apiName, '/batch', params.prefix), { body, headers });
+
+    notifyChanged({ model: modelName, id: null, action: 'deleted', origin: originId });
+
+    return response;
+}
+
+/**
+ * Batch duplicate action - a copy of every record of a batch, in one transaction, where the model enables it
+ *
+ * @param {string} modelName - Model name: metadata 'name' or 'api_name'
+ * @param {BatchRecords} records
+ * @param {{ fields?: string|string[] }} options - Fields of the copies answered
+ * @param {{ prefix?: string, headers?: object }} params - Optional parameters
+ * @returns {Promise<{data: any[]}>}
+ */
+export async function batchDuplicateAction(modelName, records, options = {}, params = {}) {
+    const fetcher = useFetcher();
+    const apiName = await resolveApiName(modelName);
+    const { body, filter } = batchOf(records);
+    const headers = buildHeaders({ ...options, filter }, params);
+    const response = await fetcher.post(buildUrl(apiName, '/batch/duplicate', params.prefix), body, { headers });
+
+    notifyChanged({ model: modelName, id: null, action: 'created', origin: originId });
+
+    return response;
+}
+
+/**
  * Action a model answers to outside the routes generated for it.
  *
  * The api name and the surface are resolved as they are everywhere else, so a
@@ -461,6 +550,9 @@ export function useApiForm(model, options = {}) {
  *  create: (payload, options = {}, params = {}) => Promise<{data: any}>,
  *  update: (id, payload, options = {}, params = {}) => Promise<{data: any}>,
  *  delete: (id, params = {}) => Promise<void>,
+ *  batchUpdate: (records, payload, options = {}, params = {}) => Promise<{data: any[]}>,
+ *  batchDelete: (records, params = {}) => Promise<void>,
+ *  batchDuplicate: (records, options = {}, params = {}) => Promise<{data: any[]}>,
  *  export: (query = {}, params = {}) => Promise<any>,
  *  importTemplate: (query = {}, params = {}) => Promise<any>,
  *  import: (file, params = {}) => Promise<{data: {success: number, errors: number, created: number, updated: number, error_details?: Array<{row: number, error: string, data: object}>}}>
@@ -559,6 +651,32 @@ export function useApiModel(modelName, defaultParams = {}) {
          * @param {{ prefix?: string, headers?: object }} params
          */
         delete: (id, params = {}) => deleteAction(modelName, id, { ...defaultParams, ...params }),
+
+        /**
+         * Write the same values to every record of a batch
+         * @param {BatchRecords} records - What `selection.chosen()` hands over
+         * @param {object} payload
+         * @param {{ fields?: string|string[] }} options
+         * @param {{ prefix?: string, headers?: object }} params
+         */
+        batchUpdate: (records, payload, options = {}, params = {}) =>
+            batchUpdateAction(modelName, records, payload, options, { ...defaultParams, ...params }),
+
+        /**
+         * Delete every record of a batch
+         * @param {BatchRecords} records - What `selection.chosen()` hands over
+         * @param {{ prefix?: string, headers?: object }} params
+         */
+        batchDelete: (records, params = {}) => batchDeleteAction(modelName, records, { ...defaultParams, ...params }),
+
+        /**
+         * Copy every record of a batch, where the model enables it (`batch_duplicate` among its actions)
+         * @param {BatchRecords} records - What `selection.chosen()` hands over
+         * @param {{ fields?: string|string[] }} options
+         * @param {{ prefix?: string, headers?: object }} params
+         */
+        batchDuplicate: (records, options = {}, params = {}) =>
+            batchDuplicateAction(modelName, records, options, { ...defaultParams, ...params }),
 
         /**
          * Export items

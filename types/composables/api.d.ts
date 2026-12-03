@@ -121,6 +121,59 @@ export declare function deleteAction(modelName: string, id: string | number, par
     prefix?: string;
     headers?: object;
 }): Promise<void>;
+export type BatchRecords = {
+    ids: Array<string | number>;
+} | {
+    filter: any;
+    except: Array<string | number>;
+};
+/**
+ * Batch update action - the same values written to every record of a batch, in one transaction
+ *
+ * @param {string} modelName - Model name: metadata 'name' or 'api_name'
+ * @param {BatchRecords} records
+ * @param {object} payload - Values written to each record
+ * @param {{ fields?: string|string[] }} options - Fields of the records answered
+ * @param {{ prefix?: string, headers?: object }} params - Optional parameters
+ * @returns {Promise<{data: any[]}>}
+ */
+export declare function batchUpdateAction(modelName: string, records: BatchRecords, payload: object, options?: {
+    fields?: string | string[];
+}, params?: {
+    prefix?: string;
+    headers?: object;
+}): Promise<{
+    data: any[];
+}>;
+/**
+ * Batch delete action - every record of a batch deleted, in one transaction
+ *
+ * @param {string} modelName - Model name: metadata 'name' or 'api_name'
+ * @param {BatchRecords} records
+ * @param {{ prefix?: string, headers?: object }} params - Optional parameters
+ * @returns {Promise<void>}
+ */
+export declare function batchDeleteAction(modelName: string, records: BatchRecords, params?: {
+    prefix?: string;
+    headers?: object;
+}): Promise<void>;
+/**
+ * Batch duplicate action - a copy of every record of a batch, in one transaction, where the model enables it
+ *
+ * @param {string} modelName - Model name: metadata 'name' or 'api_name'
+ * @param {BatchRecords} records
+ * @param {{ fields?: string|string[] }} options - Fields of the copies answered
+ * @param {{ prefix?: string, headers?: object }} params - Optional parameters
+ * @returns {Promise<{data: any[]}>}
+ */
+export declare function batchDuplicateAction(modelName: string, records: BatchRecords, options?: {
+    fields?: string | string[];
+}, params?: {
+    prefix?: string;
+    headers?: object;
+}): Promise<{
+    data: any[];
+}>;
 /**
  * Action a model answers to outside the routes generated for it.
  *
@@ -253,6 +306,9 @@ export declare function useApiForm(model: string | object, options?: {
  *  create: (payload, options = {}, params = {}) => Promise<{data: any}>,
  *  update: (id, payload, options = {}, params = {}) => Promise<{data: any}>,
  *  delete: (id, params = {}) => Promise<void>,
+ *  batchUpdate: (records, payload, options = {}, params = {}) => Promise<{data: any[]}>,
+ *  batchDelete: (records, params = {}) => Promise<void>,
+ *  batchDuplicate: (records, options = {}, params = {}) => Promise<{data: any[]}>,
  *  export: (query = {}, params = {}) => Promise<any>,
  *  importTemplate: (query = {}, params = {}) => Promise<any>,
  *  import: (file, params = {}) => Promise<{data: {success: number, errors: number, created: number, updated: number, error_details?: Array<{row: number, error: string, data: object}>}}>

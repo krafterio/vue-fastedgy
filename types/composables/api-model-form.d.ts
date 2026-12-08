@@ -73,7 +73,9 @@ export declare function useApiModelForm(model: string | object, options?: {
     select?: Array<string>;
 }): {
     record: import("vue").Ref<null, null>;
-    values: {};
+    values: {
+        [k: string]: any;
+    };
     fields: import("vue").ComputedRef<{
         name: string;
         label: any;

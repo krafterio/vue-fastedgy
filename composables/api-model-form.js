@@ -65,6 +65,11 @@ export function resolveWidget(field) {
     return FIELD_WIDGETS[String(field.type || '').toLowerCase()] || 'text';
 }
 
+const idOf = (item) => (item && typeof item === 'object' && 'id' in item ? item.id : item);
+
+/** The value a form holds for a field: a relation by its id, a list of them by theirs. */
+const valueOf = (raw) => (Array.isArray(raw) ? raw.map(idOf) : (idOf(raw) ?? null));
+
 /**
  * Builds an editable form from a model's server metadata.
  *
@@ -95,7 +100,10 @@ export function useApiModelForm(model, options = {}) {
     const modelName = service.modelName;
 
     const record = ref(null);
-    const values = reactive({});
+    // The defaults from the first render: a screen reads its values before the metadata and the record arrive.
+    const values = reactive(
+        Object.fromEntries(Object.entries(options.defaults || {}).map(([name, raw]) => [name, valueOf(raw)]))
+    );
     const errors = ref({});
     const alerts = ref([]);
     const formatted = ref(null);
@@ -150,13 +158,7 @@ export function useApiModelForm(model, options = {}) {
         for (const field of fields.value) {
             const raw = source ? source[field.name] : defaults[field.name];
 
-            if (Array.isArray(raw)) {
-                values[field.name] = raw.map((item) =>
-                    item && typeof item === 'object' && 'id' in item ? item.id : item
-                );
-            } else {
-                values[field.name] = raw && typeof raw === 'object' && 'id' in raw ? raw.id : (raw ?? null);
-            }
+            values[field.name] = valueOf(raw);
         }
     };
 

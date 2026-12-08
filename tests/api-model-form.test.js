@@ -136,6 +136,12 @@ describe('useApiModelForm', () => {
         expect(form.values.name).toBe(null);
     });
 
+    it('holds the defaults the caller named before anything is read', () => {
+        const form = useApiModelForm('article', { defaults: { name: '', author: { id: 3, name: 'Ada' } } });
+
+        expect(form.values).toEqual({ name: '', author: 3 });
+    });
+
     it('exposes the declared defaults and leaves them to the server', async () => {
         const form = useApiModelForm('article');
 

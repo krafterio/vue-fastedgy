@@ -44,6 +44,20 @@ export declare const useOriginFetch: () => Function;
  */
 export declare const useTimezoneFetch: (resolve?: Function) => Function;
 /**
+ * Carry the language the application speaks on every request.
+ *
+ * The server answers in it: its messages, and the translatable fields of what
+ * it returns. It is read again for each request, so a language changed in the
+ * application is followed by the next one. `resolve` replaces how it is read,
+ * the language of the i18n `createI18nExtra` names by default: one that answers
+ * nothing sends no header, and the browser sends its own languages.
+ *
+ * @param {function(): (String|null|undefined)} [resolve]
+ *
+ * @returns {function(): void} Stop stamping
+ */
+export declare const useLocaleFetch: (resolve?: Function) => Function;
+/**
  * Carry the token on every request, and get a new one when it is refused.
  *
  * @returns {function(): void} Stop authorizing
@@ -71,7 +85,8 @@ export declare const useUrlContextFetch: (
  * `surface` names what this application is, for `/{app}/`: a segment, or an
  * empty string for an application served at the root of the api. `params`
  * names what fills the other placeholders of a URL (`/{name}/`). `timezone`
- * replaces how the timezone every request carries is read.
+ * replaces how the timezone every request carries is read, `locale` how its
+ * language is.
  */
 export declare const createFetcher: (options?: {}) => {
     install(app: any): void;

@@ -12,6 +12,13 @@ export declare function setI18n(i18n: import("vue-i18n").I18n | null, { sourceLo
     sourceLocale?: string;
 }): void;
 /**
+ * The language the application speaks now, as its i18n holds it: null while it
+ * names none.
+ *
+ * @returns {string|null}
+ */
+export declare function currentLocale(): string | null;
+/**
  * Hand over the words a package says, by locale.
  *
  * Its keys are written in its source language, English unless the package

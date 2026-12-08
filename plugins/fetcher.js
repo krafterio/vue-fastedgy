@@ -6,6 +6,7 @@
 import { fetchBus, fetch } from '../network/fetch.js';
 import { fetcherSrc } from '../directives/fetcher.js';
 import { useAuthStore } from '../stores/auth.js';
+import { currentLocale } from '../utils/i18n.js';
 import { ORIGIN_HEADER, originId } from '../utils/origin.js';
 
 const defaultHeaders = {};
@@ -185,6 +186,39 @@ export const useTimezoneFetch = (resolve = () => Intl.DateTimeFormat().resolvedO
     return () => fetchBus.removeEventListener('fetch:request', listener);
 };
 
+const LOCALE_HEADER = 'Accept-Language';
+
+/**
+ * Carry the language the application speaks on every request.
+ *
+ * The server answers in it: its messages, and the translatable fields of what
+ * it returns. It is read again for each request, so a language changed in the
+ * application is followed by the next one. `resolve` replaces how it is read,
+ * the language of the i18n `createI18nExtra` names by default: one that answers
+ * nothing sends no header, and the browser sends its own languages.
+ *
+ * @param {function(): (String|null|undefined)} [resolve]
+ *
+ * @returns {function(): void} Stop stamping
+ */
+export const useLocaleFetch = (resolve = currentLocale) => {
+    const listener = (e) => {
+        const locale = resolve();
+
+        if (!locale) {
+            return;
+        }
+
+        const { options } = e.detail;
+
+        options.headers = { [LOCALE_HEADER]: locale, ...options.headers };
+    };
+
+    fetchBus.addEventListener('fetch:request', listener);
+
+    return () => fetchBus.removeEventListener('fetch:request', listener);
+};
+
 /**
  * Carry the token on every request, and get a new one when it is refused.
  *
@@ -340,7 +374,8 @@ export const useUrlContextFetch = (
  * `surface` names what this application is, for `/{app}/`: a segment, or an
  * empty string for an application served at the root of the api. `params`
  * names what fills the other placeholders of a URL (`/{name}/`). `timezone`
- * replaces how the timezone every request carries is read.
+ * replaces how the timezone every request carries is read, `locale` how its
+ * language is.
  */
 export const createFetcher = (options = {}) => {
     return {
@@ -348,6 +383,7 @@ export const createFetcher = (options = {}) => {
             const stops = [
                 useOriginFetch(),
                 useTimezoneFetch(options.timezone),
+                useLocaleFetch(options.locale),
                 useAuthFetch(),
                 useUrlContextFetch(options),
             ];

@@ -42,6 +42,16 @@ export function setI18n(i18n, { sourceLocale = null } = {}) {
 }
 
 /**
+ * The language the application speaks now, as its i18n holds it: null while it
+ * names none.
+ *
+ * @returns {string|null}
+ */
+export function currentLocale() {
+    return instance?.global?.locale?.value ?? null;
+}
+
+/**
  * Hand over the words a package says, by locale.
  *
  * Its keys are written in its source language, English unless the package

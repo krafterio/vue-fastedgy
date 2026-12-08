@@ -46,6 +46,23 @@ describe('createFetcher', () => {
         app.unmount();
     });
 
+    it('reads the language from the resolver it is given, and sends none while it has none', async () => {
+        let locale = 'de';
+        const app = createApp({ render: () => null }).use(createFetcher({ locale: () => locale }));
+
+        app.mount(document.createElement('div'));
+        await fetch('/notes');
+
+        expect(sentHeaders(fetchSpy)['Accept-Language']).toBe('de');
+
+        locale = null;
+        await fetch('/notes');
+
+        expect(sentHeaders(fetchSpy)['Accept-Language']).toBeUndefined();
+
+        app.unmount();
+    });
+
     it('reads the timezone from the resolver it is given, and sends none while it has none', async () => {
         let timezone = 'America/Guadeloupe';
         const app = createApp({ render: () => null }).use(createFetcher({ timezone: () => timezone }));

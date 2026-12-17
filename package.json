@@ -15,7 +15,7 @@
         "build": "tsc -p tsconfig.json",
         "lint": "npm run build && oxlint . --type-aware",
         "fix": "oxlint --fix",
-        "format": "oxfmt --write index.js composables directives locales network plugins stores utils tests vitest.config.js vitest.setup.js",
+        "format": "oxfmt --write index.js composables directives translations network plugins stores utils tests vitest.config.js vitest.setup.js",
         "fcl": "npm run fix && npm run format && npm run lint",
         "test": "vitest run",
         "test:watch": "vitest"

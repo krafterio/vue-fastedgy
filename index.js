@@ -26,6 +26,7 @@ export * from './composables/api-model-form.js';
 export * from './composables/selection.js';
 export * from './composables/sortable.js';
 export * from './composables/storage.js';
+export * from './composables/translatable-fields.js';
 
 // Directives
 export * from './directives/fetcher.js';

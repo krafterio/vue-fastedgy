@@ -5,10 +5,10 @@
 
 import { createI18n } from 'vue-i18n';
 import { createI18nExtraTranslateContentDirective } from '../directives/i18nExtra.js';
-import { de } from '../locales/de.js';
-import { es } from '../locales/es.js';
-import { fr } from '../locales/fr.js';
-import { it } from '../locales/it.js';
+import { de } from '../translations/de.js';
+import { es } from '../translations/es.js';
+import { fr } from '../translations/fr.js';
+import { it } from '../translations/it.js';
 import { addLocaleMessages, setI18n } from '../utils/i18n.js';
 
 // The package's own words go through the same door as anybody else's, and wait

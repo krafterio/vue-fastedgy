@@ -5,10 +5,10 @@
 
 import { mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { de } from '../locales/de.js';
-import { es } from '../locales/es.js';
-import { fr } from '../locales/fr.js';
-import { it as italian } from '../locales/it.js';
+import { de } from '../translations/de.js';
+import { es } from '../translations/es.js';
+import { fr } from '../translations/fr.js';
+import { it as italian } from '../translations/it.js';
 import { createI18nExtra } from '../plugins/i18nExtra.js';
 import { addLocaleMessages, setI18n, t } from '../utils/i18n.js';
 import { formatApiError, formatValidationErrors } from '../utils/validations.js';
@@ -135,7 +135,7 @@ describe('createI18nExtra', () => {
     });
 });
 
-describe('locales', () => {
+describe('translations', () => {
     it('say every word of the package in every language it ships', () => {
         for (const words of [de, es, italian]) {
             expect(Object.keys(words).sort()).toEqual(Object.keys(fr).sort());
